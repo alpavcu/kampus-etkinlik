@@ -43,6 +43,11 @@ const eventSchema = new mongoose.Schema(
       trim: true,
       maxlength: [500, 'Açıklama en fazla 500 karakter olabilir'],
       default: ''
+    },
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Etkinlik sahibi zorunludur']
     }
   },
   {

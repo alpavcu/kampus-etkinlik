@@ -62,16 +62,19 @@ npm start        # node src/server.js
 | `/admin/:id/edit` | `EditEventPage` | Mevcut etkinlik bilgilerini dolduran güncelleme formu (`updateEvent`) |
 | `*` | `NotFoundPage` | Geçersiz adreslerde veya bulunamayan etkinliklerde gösterilen 404 sayfası |
 
-### Backend REST API Endpoint'leri (Sprint 9: Tam CRUD)
+### Backend REST API Endpoint'leri (Sprint 10: Kayıt, Giriş ve JWT)
 | METHOD | ENDPOINT | AÇIKLAMA | DURUM |
 |---|---|---|---|
 | GET | `/health` | Sunucu kontrolü ve öğrenci no (`21210327744`) | Çalışıyor |
-| GET | `/events` | MongoDB etkinlik listesi (opsiyonel `?search=` ve `?category=` filtreleri) | Çalışıyor |
-| GET | `/events/upcoming` | Yaklaşan etkinlikler (tarih ve saate göre sıralı, geçmiş etkinlikler hariç) | Çalışıyor |
-| GET | `/events/:id` | Tek etkinlik detayı (MongoDB `_id`, bulunamadıysa 404) | Çalışıyor |
-| POST | `/events` | Yeni etkinlik oluşturma (Mongoose validasyonu, 201 Created) | Çalışıyor |
-| PATCH | `/events/:id` | Etkinlik kısmi güncelleme (`_id`, `createdAt` korumalı, 200 OK) | Çalışıyor |
-| DELETE | `/events/:id` | Etkinlik silme (`204 No Content`, gövde yok) | Çalışıyor |
+| POST | `/auth/register` | Kullanıcı kaydı (`bcryptjs` hash, 201 / 400 / 409) | Çalışıyor |
+| POST | `/auth/login` | Kullanıcı girişi ve JWT (`sub`, `exp`) üretimi (200 / 401) | Çalışıyor |
+| GET | `/auth/me` | JWT Bearer token ile mevcut kullanıcı profili (200 / 401) | Çalışıyor |
+| GET | `/events` | MongoDB etkinlik listesi (açık, `?search=` ve `?category=`) | Çalışıyor |
+| GET | `/events/upcoming` | Yaklaşan etkinlikler (açık, tarihe ve saate göre sıralı) | Çalışıyor |
+| GET | `/events/:id` | Tek etkinlik detayı (açık, bulunamadıysa 404) | Çalışıyor |
+| POST | `/events` | Yeni etkinlik oluşturma (JWT zorunlu, `owner` token'dan alınır) | Çalışıyor |
+| PATCH | `/events/:id` | Etkinlik kısmi güncelleme (JWT + sahiplik kontrolü 403/400/404) | Çalışıyor |
+| DELETE | `/events/:id` | Etkinlik silme (JWT + sahiplik kontrolü, gövdesiz 204) | Çalışıyor |
 
 ---
 
@@ -139,6 +142,16 @@ npm start        # node src/server.js
 - `GET /events/upcoming` endpoint'i `$gte: todayStart()` filtresiyle yalnızca bugünkü ve gelecekteki etkinlikleri tarihe ve saate göre artan sırada listeler.
 - Hocanın resmi test koleksiyonu (`https://webdersi.vercel.app/test.json`) Newman ile çalıştırılarak 18 istek, 45 test, 0 hata ile doğrulandı ve `run-results.json` oluşturuldu.
 - Etiket: `sprint-09`.
+
+### Sprint 10: Kayıt, Giriş ve JWT (Kimlik Doğrulama ve Sahiplik)
+- `bcryptjs` ve `jsonwebtoken` bağımlılıkları eklendi; `JWT_SECRET` ve `JWT_EXPIRES_IN` ortam değişkenleri doğrulaması `server.js` açılışına eklendi.
+- `User` modeli (`src/models/user-model.js`): benzersiz normalize e-posta, `bcryptjs` ile tuzlu parola özeti (`passwordHash`, `select: false`) ve `toJSON` transform ile sızıntı engellemesi.
+- `auth-controller.js` ve `auth-routes.js`: `POST /auth/register` (201/400/409), `POST /auth/login` (200/401) ve `GET /auth/me` (200/401).
+- `src/middleware/auth.js`: `Authorization: Bearer <token>` doğrulaması, `HS256` kısıtlaması, `sub` ObjectId doğrulaması.
+- `Event` modeline `owner` (`ObjectId`, `ref: 'User'`) eklendi; `POST /events` içinde `owner` yalnızca `req.user.id` üzerinden atanır; `PATCH` ve `DELETE` işlemlerinde 404 → 403 sahiplik sırası ve `owner` / `$` operatör engellemesi uygulandı.
+- `seed.js`: 1 seed kullanıcısı ve rastgele hash'li parola üretip 6 etkinliği bu kullanıcının `owner` alanıyla oluşturur.
+- `requests/kampus-api-sprint10.json`: 31 istek, 63 assertion içeren Sprint 10 Newman test koleksiyonu.
+- Etiket: `sprint-10`.
 
 ---
 
