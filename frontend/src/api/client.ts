@@ -2,11 +2,21 @@ import axios from "axios";
 
 export const TOKEN_KEY = "token";
 
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: apiBaseUrl,
 });
 
 apiClient.interceptors.request.use((config) => {
+  // Without a configured backend URL, Axios would request the Vercel
+  // frontend itself. Its HTML fallback is not an API response.
+  if (!apiBaseUrl) {
+    return Promise.reject(
+      new Error("API bağlantısı yapılandırılmamış. VITE_API_BASE_URL eksik.")
+    );
+  }
+
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -22,6 +32,10 @@ export function getErrorMessage(
   err: unknown,
   options?: ErrorOptions
 ): string {
+  if (err instanceof Error && err.message.includes("VITE_API_BASE_URL")) {
+    return "API bağlantısı yapılandırılmamış. Site yöneticisiyle iletişime geçin.";
+  }
+
   if (axios.isAxiosError(err)) {
     if (!err.response) {
       return "Sunucuya ulaşılamadı.";
