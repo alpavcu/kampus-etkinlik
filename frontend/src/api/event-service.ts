@@ -6,6 +6,13 @@ export interface EventQueryParams {
   category?: string;
 }
 
+function requireEventList(data: unknown): CampusEvent[] {
+  if (!Array.isArray(data)) {
+    throw new Error("API geçerli bir etkinlik listesi döndürmedi.");
+  }
+  return data as CampusEvent[];
+}
+
 export async function getEvents(
   params?: EventQueryParams
 ): Promise<CampusEvent[]> {
@@ -16,13 +23,13 @@ export async function getEvents(
   if (params?.category) {
     query.category = params.category;
   }
-  const res = await apiClient.get<CampusEvent[]>("/events", { params: query });
-  return res.data;
+  const res = await apiClient.get<unknown>("/events", { params: query });
+  return requireEventList(res.data);
 }
 
 export async function getUpcomingEvents(): Promise<CampusEvent[]> {
-  const res = await apiClient.get<CampusEvent[]>("/events/upcoming");
-  return res.data;
+  const res = await apiClient.get<unknown>("/events/upcoming");
+  return requireEventList(res.data);
 }
 
 export async function getEventById(id: string): Promise<CampusEvent> {
