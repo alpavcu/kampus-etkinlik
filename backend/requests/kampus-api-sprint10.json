@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "d8e4b2a9-7c3f-4e1a-9b6d-2f5a8c1e4b7d",
     "name": "Kampüs API · Sprint 10 (Auth & Ownership)",
-    "description": "Kampüs Etkinlikleri - Sprint 10 Kayıt, Giriş, JWT ve Sahiplik Kontrolü Koleksiyonu (Öğrenci: Alp Avcu - 21210327744)",
+    "description": "Kampüs Etkinlikleri - Sprint 10 Kayıt, Giriş, JWT ve Sahiplik Kontrolü Koleksiyonu (Öğrenci: Alp Avcu - 2121032744)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -40,7 +40,7 @@
               "const b = pm.response.json();",
               "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
               "pm.test(\"status ok\", () => pm.expect(b.status).to.eql(\"ok\"));",
-              "pm.test(\"student 21210327744\", () => pm.expect(String(b.student)).to.eql(\"21210327744\"));"
+              "pm.test(\"student 2121032744\", () => pm.expect(String(b.student)).to.eql(\"2121032744\"));"
             ],
             "type": "text/javascript"
           }
