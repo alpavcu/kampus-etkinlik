@@ -2,7 +2,7 @@
 
 **Öğrenci Bilgileri:**
 - **Ad Soyad:** Alp Avcu
-- **Öğrenci Numarası:** `21210327744`
+- **Öğrenci Numarası:** `2121032744`
 - **Port:** `3000` (ortam değişkeni `PORT` üzerinden okunur)
 - **Base URL:** `http://localhost:3000`
 - **Veritabanı:** MongoDB (Mongoose ODM)
