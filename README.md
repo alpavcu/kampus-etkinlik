@@ -4,7 +4,7 @@
 
 **Öğrenci Bilgileri:**
 - **Ad Soyad:** Alp Avcu
-- **Öğrenci Numarası:** 2121032744 (21210327744)
+- **Öğrenci Numarası:** 2121032744
 - **Tasarım Parametreleri:** Font: **Georgia, serif** | Ton: `224` (Mavi palet)
 - **Canlı Vercel Adresi (Frontend):** https://alpavcu-frontend.vercel.app/
 - **Backend Adresi (Yerel):** http://localhost:3000
@@ -66,7 +66,7 @@ npm start        # node src/server.js
 ### Backend REST API Endpoint'leri (Sprint 10: Kayıt, Giriş ve JWT)
 | METHOD | ENDPOINT | AÇIKLAMA | DURUM |
 |---|---|---|---|
-| GET | `/health` | Sunucu kontrolü ve öğrenci no (`21210327744`) | Çalışıyor |
+| GET | `/health` | Sunucu kontrolü ve öğrenci no (`2121032744`) | Çalışıyor |
 | POST | `/auth/register` | Kullanıcı kaydı (`bcryptjs` hash, 201 / 400 / 409) | Çalışıyor |
 | POST | `/auth/login` | Kullanıcı girişi ve JWT (`sub`, `exp`) üretimi (200 / 401) | Çalışıyor |
 | GET | `/auth/me` | JWT Bearer token ile mevcut kullanıcı profili (200 / 401) | Çalışıyor |
@@ -117,7 +117,7 @@ npm start        # node src/server.js
 ### Sprint 7: Express ile REST API (Backend Başlangıç)
 - `backend/` klasöründe Express 5, dotenv, cors tabanlı modüler REST API mimarisi kuruldu.
 - `app.js`, `server.js`, `routes/event-routes.js`, `controllers/event-controller.js`, `data/events.js` katmanları ayrıştırıldı.
-- `GET /health` endpoint'i ile sistem kontrolü ve `student: "21210327744"` doğrulaması sağlandı.
+- `GET /health` endpoint'i ile sistem kontrolü ve `student: "2121032744"` doğrulaması sağlandı.
 - `GET /events`, `GET /events/:id` ve `POST /events` endpoint'leri eksiksiz doğrulama ve durum kodlarıyla (`200`, `201`, `400`, `404`) uygulandı.
 - Postman Collection v2.1 formatında `requests/kampus-api.json` koleksiyonu 6 test ile oluşturuldu.
 - Etiket: `sprint-07`.
