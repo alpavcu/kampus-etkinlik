@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { getErrorMessage } from "../../api/client";
 import type { EventFormData, EventFormErrors } from "../../types/EventFormData";
 import type { Category } from "../../types/campus-event";
 import { validateEvent } from "../../utils/validate-event";
@@ -6,7 +7,7 @@ import { validateEvent } from "../../utils/validate-event";
 interface EventFormProps {
   initialData: EventFormData;
   submitText?: string;
-  onSubmit: (data: EventFormData) => void;
+  onSubmit: (data: EventFormData) => Promise<void> | void;
 }
 
 const CATEGORIES: Category[] = ["Seminer", "Atölye", "Söyleşi", "Yarışma"];
@@ -18,6 +19,9 @@ export default function EventForm({
 }: EventFormProps) {
   const [data, setData] = useState<EventFormData>(initialData);
   const [errors, setErrors] = useState<EventFormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const submittingRef = useRef(false);
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -28,17 +32,35 @@ export default function EventForm({
     });
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting || submittingRef.current) return;
+
     const found = validateEvent(data);
     setErrors(found);
-    if (Object.keys(found).length === 0) {
-      onSubmit(data);
+    if (Object.keys(found).length > 0) return;
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setApiError("");
+    try {
+      await onSubmit(data);
+    } catch (err) {
+      setApiError(getErrorMessage(err));
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   }
 
   return (
     <form className="form" onSubmit={handleSubmit} noValidate>
+      {apiError && (
+        <p role="alert" className="mesaj-hata-kutu">
+          {apiError}
+        </p>
+      )}
+
       <div className="form-grup">
         <label htmlFor="title">Etkinlik Adı *</label>
         <input
@@ -69,7 +91,9 @@ export default function EventForm({
             </option>
           ))}
         </select>
-        {errors.category && <span className="hata-metni">{errors.category}</span>}
+        {errors.category && (
+          <span className="hata-metni">{errors.category}</span>
+        )}
       </div>
 
       <div className="form-grup">
@@ -108,7 +132,9 @@ export default function EventForm({
           placeholder="Örn. A Blok Konferans Salonu"
           aria-invalid={errors.location ? true : undefined}
         />
-        {errors.location && <span className="hata-metni">{errors.location}</span>}
+        {errors.location && (
+          <span className="hata-metni">{errors.location}</span>
+        )}
       </div>
 
       <div className="form-grup">
@@ -122,7 +148,9 @@ export default function EventForm({
           placeholder="1–1000 arası"
           aria-invalid={errors.capacity ? true : undefined}
         />
-        {errors.capacity && <span className="hata-metni">{errors.capacity}</span>}
+        {errors.capacity && (
+          <span className="hata-metni">{errors.capacity}</span>
+        )}
       </div>
 
       <div className="form-grup">
@@ -136,11 +164,17 @@ export default function EventForm({
           placeholder="Etkinlik açıklaması..."
           aria-invalid={errors.description ? true : undefined}
         />
-        {errors.description && <span className="hata-metni">{errors.description}</span>}
+        {errors.description && (
+          <span className="hata-metni">{errors.description}</span>
+        )}
       </div>
 
-      <button type="submit" className="buton-birincil">
-        {submitText}
+      <button
+        type="submit"
+        className="buton-birincil"
+        disabled={submitting}
+      >
+        {submitting ? "Gönderiliyor..." : submitText}
       </button>
     </form>
   );

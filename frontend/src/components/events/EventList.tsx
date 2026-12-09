@@ -8,7 +8,7 @@ interface EventListProps {
 
 export default function EventList({
   events,
-  emptyText = "Aramanıza uygun etkinlik bulunamadı.",
+  emptyText = "Henüz etkinlik yok.",
 }: EventListProps) {
   if (events.length === 0) {
     return <p className="bos-mesaj">{emptyText}</p>;
@@ -17,7 +17,7 @@ export default function EventList({
   return (
     <>
       {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+        <EventCard key={event._id} event={event} />
       ))}
     </>
   );

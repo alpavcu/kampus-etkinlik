@@ -19,8 +19,8 @@ Bu proje, üniversite kampüsündeki seminer, atölye, söyleşi ve yarışma gi
 
 ## Kullanılan Teknolojiler
 
-- **Frontend:** React 19, TypeScript 5.9, Vite 8, React Router 7 (`react-router-dom`), React Context API, CSS3
-- **Backend:** Node.js, Express 5, Mongoose 9, MongoDB (Atlas / Yerel), dotenv, cors, REST API mimarisi
+- **Frontend:** React 19, TypeScript 6.0, Vite 8, React Router 7 (`react-router-dom`), Axios, React Context API (`AuthContext`, `EventsContext`), CSS3
+- **Backend:** Node.js, Express 5, Mongoose 9, MongoDB (Atlas / Yerel), bcryptjs, jsonwebtoken, dotenv, cors (`CORS_ORIGIN`), REST API mimarisi
 
 ---
 
@@ -30,9 +30,10 @@ Bu proje, üniversite kampüsündeki seminer, atölye, söyleşi ve yarışma gi
 ```bash
 cd frontend
 npm install
-npm run dev      # Geliştirme sunucusu
-npm run build    # Production build
-npm run preview  # Build önizleme
+cp .env.example .env   # VITE_API_BASE_URL=http://localhost:3000
+npm run dev            # Geliştirme sunucusu (http://localhost:5173)
+npm run build          # Production build
+npm run preview        # Build önizleme
 ```
 
 ### Backend (REST API Sunucusu & MongoDB)
@@ -152,6 +153,16 @@ npm start        # node src/server.js
 - `seed.js`: 1 seed kullanıcısı ve rastgele hash'li parola üretip 6 etkinliği bu kullanıcının `owner` alanıyla oluşturur.
 - `requests/kampus-api-sprint10.json`: 31 istek, 63 assertion içeren Sprint 10 Newman test koleksiyonu.
 - Etiket: `sprint-10`.
+
+### Sprint 11: Full-Stack Entegrasyon (Frontend ↔ Backend)
+- Frontend'e `axios` kuruldu, `VITE_API_BASE_URL` ortam değişkeni üzerinden ortak `apiClient` (`src/api/client.ts`) ve Bearer token interceptor'ı yapılandırıldı.
+- Sahte `src/data/` listesi kaldırıldı; etkinlikler ve kimlik doğrulama işlemleri gerçek REST API servislerine (`src/api/event-service.ts`, `src/api/auth-service.ts`) taşındı.
+- `CampusEvent` ve `User` tipleri MongoDB `_id`, `owner` ve `GG-AA-YYYY` tarih formatına uyarlandı; HTML tarih kutusu dönüşümleri (`toInputDate`, `toApiDate`) eklendi.
+- `AuthContext` ve `ProtectedRoute` ile oturum yönetimi (`/auth/me` ile yenileme koruması, `localStorage` token yönetimi) sağlandı.
+- Giriş, kayıt, etkinlik ekleme/düzenleme/silme formları API hatalarını (`401`, `403`, `404`, `409`, ağ hatası) gösterir ve çift tıklamayı önler.
+- Sahiplik denetimi (`String(event.owner) === String(user._id)`) yönetim tablosu, detay sayfası ve düzenleme rotasında uygulandı.
+- Backend'de `CORS_ORIGIN=http://localhost:5173` ile CORS yalnızca frontend adresine daraltıldı.
+- Etiket: `sprint-11`.
 
 ---
 

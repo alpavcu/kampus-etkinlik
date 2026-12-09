@@ -1,5 +1,8 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { register as apiRegister } from "../api/auth-service";
+import { getErrorMessage } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 
 interface RegisterErrors {
   name?: string;
@@ -9,15 +12,22 @@ interface RegisterErrors {
 }
 
 export default function RegisterPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [errors, setErrors] = useState<RegisterErrors>({});
-  const [sent, setSent] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submitting || submittingRef.current) return;
+
     const found: RegisterErrors = {};
 
     if (name.trim().length < 3) {
@@ -34,16 +44,34 @@ export default function RegisterPage() {
     }
 
     setErrors(found);
-    setSent(Object.keys(found).length === 0);
+    if (Object.keys(found).length > 0) return;
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setApiError("");
+    try {
+      await apiRegister({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      await login(email.trim(), password);
+      navigate("/admin");
+    } catch (err) {
+      setApiError(getErrorMessage(err));
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   return (
     <div className="form-kapsayici">
       <h2>Kayıt Ol</h2>
 
-      {sent && (
-        <p className="mesaj mesaj-basari">
-          Kayıt başarılı. Gerçek kayıt sonraki sprintlerde (demo).
+      {apiError && (
+        <p role="alert" className="mesaj-hata-kutu">
+          {apiError}
         </p>
       )}
 
@@ -86,7 +114,9 @@ export default function RegisterPage() {
             placeholder="••••••"
             aria-invalid={errors.password ? true : undefined}
           />
-          {errors.password && <span className="hata-metni">{errors.password}</span>}
+          {errors.password && (
+            <span className="hata-metni">{errors.password}</span>
+          )}
         </div>
 
         <div className="form-grup">
@@ -100,11 +130,17 @@ export default function RegisterPage() {
             placeholder="••••••"
             aria-invalid={errors.password2 ? true : undefined}
           />
-          {errors.password2 && <span className="hata-metni">{errors.password2}</span>}
+          {errors.password2 && (
+            <span className="hata-metni">{errors.password2}</span>
+          )}
         </div>
 
-        <button type="submit" className="buton-birincil">
-          Kayıt ol
+        <button
+          type="submit"
+          className="buton-birincil"
+          disabled={submitting}
+        >
+          {submitting ? "Kaydediliyor..." : "Kayıt ol"}
         </button>
       </form>
 

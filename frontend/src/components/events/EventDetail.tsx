@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import type { CampusEvent } from "../../types/campus-event";
 import { formatDate } from "../../utils/format-date";
 
@@ -7,14 +8,16 @@ interface EventDetailProps {
 }
 
 export default function EventDetail({ event }: EventDetailProps) {
+  const { user } = useAuth();
+  const isOwner = Boolean(
+    user && String(event.owner) === String(user._id)
+  );
+
   return (
     <article className="detay-kapsayici">
       {event.image && (
         <figure>
-          <img
-            src={event.image}
-            alt={`${event.title} afişi`}
-          />
+          <img src={event.image} alt={`${event.title} afişi`} />
           <figcaption>{event.title} afişi</figcaption>
         </figure>
       )}
@@ -24,7 +27,8 @@ export default function EventDetail({ event }: EventDetailProps) {
         <dl>
           <dt>Tarih</dt>
           <dd>
-            {formatDate(event.date)}, {event.time}
+            {formatDate(event.date)}
+            {event.time ? `, ${event.time}` : ""}
           </dd>
 
           <dt>Yer</dt>
@@ -44,9 +48,11 @@ export default function EventDetail({ event }: EventDetailProps) {
           <Link to="/events" className="buton-ikincil">
             ← Listeye dön
           </Link>
-          <Link to={`/admin/${event.id}/edit`} className="buton-birincil">
-            Bu etkinliği güncelle
-          </Link>
+          {isOwner && (
+            <Link to={`/admin/${event._id}/edit`} className="buton-birincil">
+              Bu etkinliği güncelle
+            </Link>
+          )}
         </div>
       </div>
     </article>

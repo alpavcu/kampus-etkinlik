@@ -1,20 +1,55 @@
-import { useState } from "react";
-import { useEvents } from "../context/EventsContext";
-import type { Category } from "../types/campus-event";
-import { searchEvents, filterByCategory } from "../utils/filter-events";
+import { useEffect, useState } from "react";
+import { getErrorMessage } from "../api/client";
+import { getEvents } from "../api/event-service";
 import EventFilter from "../components/events/EventFilter";
 import EventList from "../components/events/EventList";
+import type { CampusEvent, Category } from "../types/campus-event";
+
+const ALL_CATEGORIES: Category[] = [
+  "Seminer",
+  "Atölye",
+  "Söyleşi",
+  "Yarışma",
+];
 
 export default function EventsPage() {
-  const { events } = useEvents();
+  const [events, setEvents] = useState<CampusEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [searchText, setSearchText] = useState("");
   const [category, setCategory] = useState<Category | "">("");
 
-  const categories = [...new Set(events.map((e) => e.category))] as Category[];
-  const filtered = filterByCategory(
-    searchEvents(events, searchText),
-    category
-  );
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+
+    getEvents({ search: searchText, category })
+      .then((data) => {
+        if (!cancelled) {
+          setEvents(data);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(getErrorMessage(err));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [searchText, category]);
+
+  const hasFilter = Boolean(searchText.trim() || category);
+  const emptyText = hasFilter
+    ? "Aramanıza uygun etkinlik bulunamadı."
+    : "Henüz etkinlik yok.";
 
   return (
     <section>
@@ -22,18 +57,29 @@ export default function EventsPage() {
       <EventFilter
         searchText={searchText}
         category={category}
-        categories={categories}
+        categories={ALL_CATEGORIES}
         onSearchChange={setSearchText}
         onCategoryChange={setCategory}
       />
-      <p id="sonuc">
-        {filtered.length > 0
-          ? `${filtered.length} etkinlik listeleniyor.`
-          : "Aramanıza uygun etkinlik bulunamadı."}
-      </p>
-      <section className="etkinlik-izgara etkinlik-izgara-3">
-        <EventList events={filtered} />
-      </section>
+
+      {loading ? (
+        <p>Yükleniyor...</p>
+      ) : error ? (
+        <p role="alert" className="mesaj-hata-kutu">
+          {error}
+        </p>
+      ) : (
+        <>
+          <p id="sonuc">
+            {events.length > 0 ? `${events.length} etkinlik listeleniyor.` : emptyText}
+          </p>
+          {events.length > 0 && (
+            <section className="etkinlik-izgara etkinlik-izgara-3">
+              <EventList events={events} emptyText={emptyText} />
+            </section>
+          )}
+        </>
+      )}
     </section>
   );
 }

@@ -64,7 +64,7 @@ npm install
 
 # .env dosyasını oluşturun (.env.example şablonundan)
 cp .env.example .env
-# .env içinde MONGODB_URI ve güçlü bir JWT_SECRET + JWT_EXPIRES_IN=1h tanımlayın
+# .env içinde MONGODB_URI, CORS_ORIGIN=http://localhost:5173 ve güçlü bir JWT_SECRET + JWT_EXPIRES_IN=1h tanımlayın
 
 # Başlangıç verilerini (1 seed kullanıcısı + 6 etkinlik) yükleyin
 npm run seed
